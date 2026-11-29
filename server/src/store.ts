@@ -41,3 +41,33 @@ export function lastScreen(db: Database.Database, code: string): Screen {
   const s = r.s ?? 1;
   return (s >= 1 && s <= 4 ? s : 1) as Screen;
 }
+
+export function saveAnswers(db: Database.Database, code: string, answers: Answers, now: string): void {
+  const get = db.prepare("SELECT choice, text FROM answers WHERE code = ? AND question_id = ?");
+  const upsert = db.prepare(
+    `INSERT INTO answers (code, question_id, choice, text, updated_at) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT (code, question_id) DO UPDATE SET choice = excluded.choice, text = excluded.text, updated_at = excluded.updated_at`,
+  );
+  db.transaction(() => {
+    for (const [id, v] of Object.entries(answers) as [QuestionId, AnswerValue][]) {
+      const prev = get.get(code, id) as { choice: string | null; text: string | null } | undefined;
+      const choice = v.choice === undefined ? (prev?.choice ?? null) : v.choice;
+      const text = v.text === undefined ? (prev?.text ?? null) : v.text;
+      upsert.run(code, id, choice, text, now);
+    }
+  })();
+}
+
+export function markSubmitted(db: Database.Database, code: string, now: string): void {
+  db.prepare("UPDATE codes SET submitted_at = ? WHERE code = ? AND submitted_at IS NULL").run(now, code);
+}
+
+export function logEvent(
+  db: Database.Database,
+  code: string,
+  type: "screen_view" | "simpler_click",
+  screen: number | null,
+  now: string,
+): void {
+  db.prepare("INSERT INTO events (code, type, screen, at) VALUES (?, ?, ?, ?)").run(code, type, screen, now);
+}

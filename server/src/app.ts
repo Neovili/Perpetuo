@@ -3,7 +3,8 @@ import rateLimit from "@fastify/rate-limit";
 import type Database from "better-sqlite3";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import { normalizeCode } from "./codes.ts";
-import { findCode, getAnswers, lastScreen, recordConsent } from "./store.ts";
+import { findCode, getAnswers, lastScreen, logEvent, markSubmitted, recordConsent, saveAnswers } from "./store.ts";
+import { HttpError, validateAnswers } from "./validate.ts";
 
 export const COOKIE = "perpetuo_code";
 const COOKIE_MAX_AGE = 120 * 24 * 3600; // seconds, covers the pilot
@@ -30,6 +31,11 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   await app.register(cookie, { secret: opts.cookieSecret });
   await app.register(rateLimit, { global: false });
   app.decorateRequest("code", "");
+  app.setErrorHandler((err, _req, reply) => {
+    if (err instanceof HttpError) return reply.code(err.status).send({ error: err.error });
+    const status = (err as { statusCode?: number }).statusCode ?? 500;
+    return reply.code(status).send({ error: status === 429 ? "too_many" : status < 500 ? "bad_request" : "server_error" });
+  });
 
   const requireCode = async (req: FastifyRequest, reply: FastifyReply) => {
     const raw = req.cookies[COOKIE];
@@ -72,6 +78,33 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   );
 
   app.get("/api/state", { preHandler: requireCode }, async (req) => state(req.code));
+
+  app.put<{ Body: { answers?: unknown } }>("/api/answers", { preHandler: requireCode }, async (req, reply) => {
+    const answers = validateAnswers(req.body?.answers, [2, 3, 4]);
+    if (findCode(db, req.code)!.submitted_at) throw new HttpError(409, "locked");
+    saveAnswers(db, req.code, answers, now());
+    return reply.code(204).send();
+  });
+
+  app.post<{ Body: { answers?: unknown } }>("/api/submit", { preHandler: requireCode }, async (req, reply) => {
+    const answers = validateAnswers(req.body?.answers ?? {}, [2, 3, 4]);
+    db.transaction(() => {
+      if (findCode(db, req.code)!.submitted_at) throw new HttpError(409, "already_submitted");
+      const t = now();
+      saveAnswers(db, req.code, answers, t);
+      markSubmitted(db, req.code, t);
+    })();
+    return reply.code(204).send();
+  });
+
+  app.post<{ Body: { type?: unknown; screen?: unknown } }>("/api/events", { preHandler: requireCode }, async (req, reply) => {
+    const { type, screen } = req.body ?? {};
+    if (type !== "screen_view" || !Number.isInteger(screen) || (screen as number) < 1 || (screen as number) > 5) {
+      throw new HttpError(400, "invalid_event");
+    }
+    logEvent(db, req.code, "screen_view", screen as number, now());
+    return reply.code(204).send();
+  });
 
   app.post("/api/logout", async (_req, reply) => {
     reply.clearCookie(COOKIE, { path: "/" });
