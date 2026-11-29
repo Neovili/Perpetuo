@@ -56,7 +56,9 @@ export function exportData(db: Database.Database, opts: { excludeTesters: boolea
 
 function cell(v: unknown): string {
   if (v === null || v === undefined) return "";
-  const s = String(v);
+  let s = String(v);
+  // Free text starting with = + - @ (or tab/CR) would run as a formula in Excel; a leading ' keeps it as text.
+  if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

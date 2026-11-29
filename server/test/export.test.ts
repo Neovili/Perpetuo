@@ -39,4 +39,9 @@ describe("export", () => {
     const csv = toCsv([{ a: 'x, "y"\nz', b: null, c: 3 }], ["a", "b", "c"]);
     expect(csv).toBe('a,b,c\r\n"x, ""y""\nz",,3\r\n');
   });
+
+  it("toCsv neutralises spreadsheet formulas in text", () => {
+    const csv = toCsv([{ a: "=HYPERLINK(\"x\")", b: "+1", c: "-x", d: "@SUM(A1)", e: -3, f: "ok" }], ["a", "b", "c", "d", "e", "f"]);
+    expect(csv).toBe(`a,b,c,d,e,f\r\n"'=HYPERLINK(""x"")",'+1,'-x,'@SUM(A1),-3,ok\r\n`);
+  });
 });

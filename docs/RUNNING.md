@@ -35,6 +35,8 @@ Create a few codes to sign in with (see below), pointing `--db` at `./data/perpe
 | `TRUST_PROXY` | (off) | Address of the reverse proxy in front of the app, e.g. `127.0.0.1` or `172.17.0.1`, so failed-code limits apply per participant and not to everyone behind the proxy. |
 | `NODE_ENV` | | `production` makes the cookie `Secure`, so the site must be served over HTTPS. |
 
+The sign-in cookie is a session cookie: it ends when the browser closes, and participants come back with their code.
+
 ## Admin scripts
 
 All scripts take `--db <file>` (default `DB_PATH`). In the container, run them with
@@ -74,3 +76,26 @@ docker run -d --name perpetuo -p 127.0.0.1:3000:3000 \
 ```
 
 Put a reverse proxy with HTTPS in front of it. Back up the `perpetuo-data` volume (the SQLite file).
+
+## Required: no IP addresses in the proxy logs
+
+The app never stores IP addresses, but a reverse proxy does by default. Its access log has the client IP and a
+timestamp for each request, and those timestamps match `consented_at` and the `events` times in the export, so a
+code could be linked to an IP address. Before any participant uses the site, turn access logging off for this site,
+or log without the client address. For nginx:
+
+```nginx
+server {
+    server_name perpetuo.example.org;
+    access_log off;
+    # error_log keeps client IPs for some errors; keep it at "crit" or point it to /dev/null
+    error_log /var/log/nginx/perpetuo-error.log crit;
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Host $host;
+    }
+}
+```
+
+Check the same for any load balancer, CDN or hosting dashboard in front of the server.

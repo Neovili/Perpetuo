@@ -81,6 +81,12 @@ export function App() {
       if (saveScreen && saveScreen >= 2 && saveScreen <= 4 && !submitted) await api.saveAnswers(pick(answers, saveScreen));
       setScreen(to);
     } catch (e) {
+      // Sent from another tab or device: the answers are saved and final, so show the summary screen.
+      if (e instanceof ApiError && e.error === "locked") {
+        setSubmitted(true);
+        setScreen(5);
+        return;
+      }
       handle(e);
     } finally {
       setBusy(false);

@@ -135,3 +135,24 @@ test("summary feedback once", async ({ page }) => {
   await expect(page.getByText("Most people want open reports.")).toBeVisible();
   await expect(page.getByRole("group", { name: "Does this summary reflect your view?" })).toHaveCount(0);
 });
+
+test("stale tab after sending moves to screen 5", async ({ page, browser }) => {
+  const code = await login(page);
+  await toQuestions(page);
+
+  const other = await browser.newContext();
+  const p2 = await other.newPage();
+  await p2.goto("/");
+  await p2.getByLabel("Invitation code").fill(code);
+  await p2.getByLabel("I have read the information above and I agree to take part.").check();
+  await p2.getByRole("button", { name: "Start" }).click();
+  await p2.goto("/");
+  await expect(p2.getByText("4 of 5")).toBeVisible();
+  await p2.getByRole("button", { name: "Send my answers" }).click();
+  await expect(p2.getByText(PLACEHOLDER)).toBeVisible();
+  await other.close();
+
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByRole("heading", { name: "What the group said" })).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});

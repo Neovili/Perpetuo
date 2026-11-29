@@ -27,6 +27,9 @@ describe("session", () => {
     expect(c?.httpOnly).toBe(true);
     expect(c?.sameSite).toBe("Strict");
     expect(c?.value).not.toBe("ABCDEFGH");
+    // Session cookie: ends when the browser closes, so the next person on a shared computer starts fresh.
+    expect(c?.maxAge).toBeUndefined();
+    expect(c?.expires).toBeUndefined();
     expect(findCode(db, "ABCDEFGH")?.consented_at).toBe(NOW);
   });
 

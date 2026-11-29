@@ -9,7 +9,6 @@ import { getApprovedText } from "./texts.ts";
 import { HttpError, validateAnswers } from "./validate.ts";
 
 export const COOKIE = "perpetuo_code";
-const COOKIE_MAX_AGE = 120 * 24 * 3600; // seconds, covers the pilot
 
 // Failed code attempts per client address, kept in memory only (never written anywhere).
 const MAX_FAILURES = 10;
@@ -105,7 +104,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
         sameSite: "strict",
         secure: process.env.NODE_ENV === "production",
         path: "/",
-        maxAge: COOKIE_MAX_AGE,
+        // No maxAge: a session cookie, gone when the browser closes. Participants return with their code.
       });
       return state(code);
     },
