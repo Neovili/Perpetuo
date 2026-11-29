@@ -1,5 +1,4 @@
 import cookie from "@fastify/cookie";
-import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import { existsSync } from "node:fs";
 import type Database from "better-sqlite3";
@@ -11,6 +10,32 @@ import { HttpError, validateAnswers } from "./validate.ts";
 
 export const COOKIE = "perpetuo_code";
 const COOKIE_MAX_AGE = 120 * 24 * 3600; // seconds, covers the pilot
+
+// Failed code attempts per client address, kept in memory only (never written anywhere).
+const MAX_FAILURES = 10;
+const WINDOW_MS = 60_000;
+
+function failureLimiter() {
+  const seen = new Map<string, { count: number; resetAt: number }>();
+  return {
+    blocked(key: string): boolean {
+      const e = seen.get(key);
+      if (!e) return false;
+      if (Date.now() > e.resetAt) {
+        seen.delete(key);
+        return false;
+      }
+      return e.count >= MAX_FAILURES;
+    },
+    fail(key: string): void {
+      const now = Date.now();
+      if (seen.size > 10_000) for (const [k, v] of seen) if (now > v.resetAt) seen.delete(k);
+      const e = seen.get(key);
+      if (!e || now > e.resetAt) seen.set(key, { count: 1, resetAt: now + WINDOW_MS });
+      else e.count++;
+    },
+  };
+}
 
 export interface AppOptions {
   db: Database.Database;
@@ -32,7 +57,6 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
 
   await app.register(cookie, { secret: opts.cookieSecret });
-  await app.register(rateLimit, { global: false });
   app.decorateRequest("code", "");
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof HttpError) return reply.code(err.status).send({ error: err.error });
@@ -60,12 +84,17 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     };
   };
 
+  const limiter = failureLimiter();
+
   app.post<{ Body: { code?: unknown; consent?: unknown } }>(
     "/api/session",
-    { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
     async (req, reply) => {
+      if (limiter.blocked(req.ip)) return reply.code(429).send({ error: "too_many" });
       const code = typeof req.body?.code === "string" ? normalizeCode(req.body.code) : "";
-      if (!code || !findCode(db, code)) return reply.code(401).send({ error: "invalid_code" });
+      if (!code || !findCode(db, code)) {
+        limiter.fail(req.ip);
+        return reply.code(401).send({ error: "invalid_code" });
+      }
       if (req.body?.consent !== true) return reply.code(400).send({ error: "consent_required" });
       recordConsent(db, code, now());
       reply.setCookie(COOKIE, code, {

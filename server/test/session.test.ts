@@ -89,4 +89,13 @@ describe("session", () => {
     expect(codes.slice(0, 10).every((c) => c === 401)).toBe(true);
     expect(codes[10]).toBe(429);
   });
+
+  it("does not rate limit successful logins (shared Wi-Fi)", async () => {
+    const codes = Array.from({ length: 12 }, (_, i) => `ABCDEFG${"23456789ABCD"[i]}`);
+    const { app } = await makeApp(codes);
+    for (const code of codes) {
+      const r = await app.inject({ method: "POST", url: "/api/session", payload: { code, consent: true } });
+      expect(r.statusCode).toBe(200);
+    }
+  });
 });

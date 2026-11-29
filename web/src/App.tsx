@@ -5,6 +5,9 @@ import * as api from "./api.ts";
 import { ApiError, type Answers, type AnswerValue, type Screen } from "./api.ts";
 import { Layout } from "./components/Layout.tsx";
 import { Briefing } from "./screens/Briefing.tsx";
+import { Futures } from "./screens/Futures.tsx";
+import { Questions } from "./screens/Questions.tsx";
+import { SummaryScreen } from "./screens/Summary.tsx";
 import { Welcome } from "./screens/Welcome.tsx";
 import { errorText } from "./text.ts";
 
@@ -98,6 +101,25 @@ export function App() {
     }
   };
 
+  const send = async () => {
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      await api.submit(pick(answers, 4));
+    } catch (e) {
+      // A second click or a second tab already sent the answers: that is the outcome we want.
+      if (!(e instanceof ApiError && e.error === "already_submitted")) {
+        handle(e);
+        setBusy(false);
+        return;
+      }
+    }
+    setSubmitted(true);
+    setScreen(5);
+    setBusy(false);
+  };
+
   if (phase === "loading") return null;
 
   const back = (from: number) => () => go((from - 1) as Screen, from);
@@ -122,12 +144,30 @@ export function App() {
           {error && <p className="error" role="alert">{error}</p>}
         </Layout>
       );
-    default:
-      // Screens 3-5 are built in the next task.
+    case 3:
       return (
-        <Layout step={screen} onBack={submitted ? undefined : back(screen)}>
-          <h1>Screen {screen}</h1>
-          {summaryAnswered ? null : null}
+        <Layout step={3} onBack={back(3)}>
+          <Futures
+            feelA={answers.feel_a?.choice}
+            feelB={answers.feel_b?.choice}
+            onChange={(id, v) => setAnswer(id, { choice: v })}
+            onContinue={() => go(4, 3)}
+            busy={busy}
+          />
+          {error && <p className="error" role="alert">{error}</p>}
+        </Layout>
+      );
+    case 4:
+      return (
+        <Layout step={4} onBack={back(4)}>
+          <Questions answers={answers} onChange={setAnswer} onSend={send} busy={busy} />
+          {error && <p className="error" role="alert">{error}</p>}
+        </Layout>
+      );
+    case 5:
+      return (
+        <Layout step={5}>
+          <SummaryScreen answered={summaryAnswered} onAnswered={() => setSummaryAnswered(true)} onUnauthorized={toWelcome} />
         </Layout>
       );
   }
