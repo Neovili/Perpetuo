@@ -1,5 +1,7 @@
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
+import fastifyStatic from "@fastify/static";
+import { existsSync } from "node:fs";
 import type Database from "better-sqlite3";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import { normalizeCode } from "./codes.ts";
@@ -144,6 +146,15 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     reply.clearCookie(COOKIE, { path: "/" });
     return reply.code(204).send();
   });
+
+  // The built front end, with index.html as the fallback for any non-API path.
+  if (opts.staticDir && existsSync(opts.staticDir)) {
+    await app.register(fastifyStatic, { root: opts.staticDir, wildcard: false });
+    app.setNotFoundHandler((req, reply) => {
+      if (req.method === "GET" && !req.url.startsWith("/api/")) return reply.sendFile("index.html");
+      return reply.code(404).send({ error: "not_found" });
+    });
+  }
 
   return app;
 }

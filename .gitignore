@@ -217,3 +217,4 @@ test-results/
 playwright-report/
 codes-*.csv
 export/
+e2e/.tmp/
