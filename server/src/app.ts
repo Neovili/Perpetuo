@@ -4,6 +4,7 @@ import type Database from "better-sqlite3";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import { normalizeCode } from "./codes.ts";
 import { findCode, getAnswers, lastScreen, logEvent, markSubmitted, recordConsent, saveAnswers } from "./store.ts";
+import { getApprovedText } from "./texts.ts";
 import { HttpError, validateAnswers } from "./validate.ts";
 
 export const COOKIE = "perpetuo_code";
@@ -53,7 +54,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       summaryAnswered: row.summary_answered_at !== null,
       lastScreen: lastScreen(db, code),
       answers: getAnswers(db, code),
-      simplerAvailable: false,
+      simplerAvailable: getApprovedText(db, "simpler_briefing") !== undefined,
     };
   };
 
@@ -105,6 +106,39 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     logEvent(db, req.code, "screen_view", screen as number, now());
     return reply.code(204).send();
   });
+
+  app.get("/api/briefing/simpler", { preHandler: requireCode }, async (req) => {
+    const t = getApprovedText(db, "simpler_briefing");
+    if (!t) throw new HttpError(404, "none");
+    logEvent(db, req.code, "simpler_click", 2, now());
+    return { text: t.text, authorType: t.authorType };
+  });
+
+  app.get("/api/summary", { preHandler: requireCode }, async (req) => {
+    if (!findCode(db, req.code)!.submitted_at) throw new HttpError(403, "not_submitted");
+    const t = getApprovedText(db, "group_summary");
+    return { summary: t ? { id: t.id, text: t.text, authorType: t.authorType } : null };
+  });
+
+  app.post<{ Body: { choice?: unknown; text?: unknown } }>(
+    "/api/summary-feedback",
+    { preHandler: requireCode },
+    async (req, reply) => {
+      const answers = validateAnswers({ summary_reflects: { choice: req.body?.choice, text: req.body?.text ?? null } }, [5]);
+      if (typeof req.body?.choice !== "string") throw new HttpError(400, "invalid_answers");
+      db.transaction(() => {
+        const row = findCode(db, req.code)!;
+        if (!row.submitted_at) throw new HttpError(403, "not_submitted");
+        if (row.summary_answered_at) throw new HttpError(409, "already_answered");
+        const t = getApprovedText(db, "group_summary");
+        if (!t) throw new HttpError(409, "no_summary");
+        const at = now();
+        saveAnswers(db, req.code, answers, at);
+        db.prepare("UPDATE codes SET summary_answered_at = ?, summary_text_id = ? WHERE code = ?").run(at, t.id, req.code);
+      })();
+      return reply.code(204).send();
+    },
+  );
 
   app.post("/api/logout", async (_req, reply) => {
     reply.clearCookie(COOKIE, { path: "/" });
