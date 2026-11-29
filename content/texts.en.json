@@ -1,0 +1,118 @@
+{
+  "footer": "Perpetuo pilot by NEOVILI. Open source. A person approves every text written by the AI.",
+  "aiLabel": "Written by AI, approved by the facilitator",
+  "back": "Back",
+  "progress": "{n} of 5",
+  "errors": {
+    "invalid_code": "This invitation code is not valid. Please check it and try again.",
+    "consent_required": "Please tick the box to agree before you start.",
+    "network": "Your answers could not be saved. Please check your connection and try again.",
+    "too_many": "Too many attempts. Please wait a minute and try again."
+  },
+  "welcome": {
+    "title": "Your view on what happens to the clothes we give away",
+    "paragraphs": [
+      "Thank you for taking part. This takes about 20 minutes.",
+      "Many of us put used clothes in a collection bag or container. New machines can now sort these clothes and turn worn items into new fibre. We would like to know what you think about this, and under which conditions you would support it.",
+      "You will read a short briefing, look at two possible futures, and answer a few questions. There are no right or wrong answers."
+    ],
+    "howTitle": "How this works",
+    "bullets": [
+      "You take part with an invitation code. We ask for no name and no email address.",
+      "Your answers are stored in Switzerland with [TO FILL: hosting provider] and kept until [TO FILL: date].",
+      "We record which screens you open and whether you use the simpler version of the briefing.",
+      "An AI assistant helps in two places: it can rephrase the briefing in simpler words, and it writes a summary of what the group said. A person at NEOVILI reads and approves each AI text before you see it.",
+      "You can stop at any time. You can ask us to delete your answers by writing to [TO FILL: contact address] with your invitation code.",
+      "The results will be published in a form that shows what the group said, without identifying anyone."
+    ],
+    "codeLabel": "Invitation code",
+    "consentLabel": "I have read the information above and I agree to take part.",
+    "start": "Start"
+  },
+  "briefing": {
+    "title": "Where your clothes go today",
+    "points": [
+      "In Switzerland, about 50,000 tonnes of used clothing and shoes are collected each year. That is about 6 kg per resident. (Source A)",
+      "People sort the collected items by hand. Up to about two thirds can still be worn. Most of these are sold abroad. (Source A)",
+      "Items that can no longer be worn become cleaning cloths, recycled fibre, filling or insulation. A small share is disposed of as waste. (Source A)",
+      "In the European Union, a law adopted in 2025 makes the companies that sell clothes pay for collecting, sorting and recycling them. Each EU country must have its system in place by 17 April 2028. Switzerland is outside the EU and has its own discussion: in March 2026 a motion in the National Council asked for the legal basis for a private sector textile recycling system. (Sources B and C)"
+    ],
+    "simplerButton": "Say this in simpler words",
+    "continue": "Continue"
+  },
+  "futures": {
+    "title": "Two possible futures for 2030",
+    "intro": "The two descriptions below are illustrations written by NEOVILI to support the discussion. They are possible futures, and other futures are possible too.",
+    "scenarioA": {
+      "title": "Scenario A: \"Sorted here\"",
+      "text": "In 2030, the clothes you give away go to a plant in Switzerland. Machines recognise the material and the colour of each item and sort it in seconds. Items that can be worn are sold second hand. Worn items are turned into new fibre for new textiles. Fewer bales of clothing leave the country. The plant needs energy, investment and a steady supply of clothes to run."
+    },
+    "scenarioB": {
+      "title": "Scenario B: \"A passport on every garment\"",
+      "text": "In 2030, every new garment carries a small digital label. The label tells the sorting machine what the garment is made of, which makes recycling more precise. With your phone, you can read the same label: where the garment was made, what it contains, and how to repair or return it. The label holds data about the product. It holds no data about you, unless a shop or an app links the two."
+    },
+    "continue": "Continue"
+  },
+  "questions": {
+    "title": "Your view",
+    "intro": "Short answers are welcome. One or two sentences per question are enough. You may skip any question.",
+    "groups": [
+      { "title": "About Scenario A, \"Sorted here\"", "ids": ["A1", "A2", "A3"] },
+      { "title": "About Scenario B, \"A passport on every garment\"", "ids": ["B1", "B2", "B3"] },
+      { "title": "Closing question", "ids": ["C1"] }
+    ],
+    "submit": "Send my answers"
+  },
+  "summary": {
+    "title": "What the group said",
+    "placeholder": "Thank you. The group summary will appear here once enough people have answered. Come back with your invitation code from [TO FILL: date].",
+    "feedbackSubmit": "Send",
+    "feedbackThanks": "Thank you for your answer.",
+    "closing": "Thank you. Your answers help show under which conditions people support new ways of handling used clothes. The results will be published at [TO FILL: address]."
+  },
+  "questionText": {
+    "knowledge": {
+      "label": "Before today, how much did you know about what happens to collected clothes?",
+      "options": { "nothing": "Nothing", "a_little": "A little", "quite_a_lot": "Quite a lot" }
+    },
+    "feel_a": {
+      "label": "How do you feel about this future?",
+      "options": { "positive": "Positive", "mixed": "Mixed", "negative": "Negative", "unsure": "Unsure" }
+    },
+    "feel_b": {
+      "label": "How do you feel about this future?",
+      "options": { "positive": "Positive", "mixed": "Mixed", "negative": "Negative", "unsure": "Unsure" }
+    },
+    "A1": { "label": "A1. What would make you trust a system where machines sort and recycle your clothes in Switzerland?" },
+    "A2": { "label": "A2. What worries you about it?" },
+    "A3": {
+      "label": "A3. Who should pay for it?",
+      "options": {
+        "companies": "The companies that sell clothes",
+        "municipalities": "Municipalities, through taxes or waste fees",
+        "buyers": "Buyers, through a small amount added to the price",
+        "mix": "A mix",
+        "unsure": "Unsure"
+      },
+      "why": "Why?"
+    },
+    "B1": { "label": "B1. What would you want this label to tell you?" },
+    "B2": { "label": "B2. What worries you about it?" },
+    "B3": {
+      "label": "B3. Who should be able to read the information on the label?",
+      "options": {
+        "everyone": "Everyone",
+        "buyers_recyclers": "Buyers and recyclers",
+        "recyclers_authorities": "Recyclers and authorities",
+        "unsure": "Unsure"
+      },
+      "why": "Why?"
+    },
+    "C1": { "label": "C1. If you could change one rule about how clothes are made, sold, collected or recycled, which rule would it be?" },
+    "summary_reflects": {
+      "label": "Does this summary reflect your view?",
+      "options": { "yes": "Yes", "partly": "Partly", "no": "No" },
+      "why": "What is missing?"
+    }
+  }
+}
