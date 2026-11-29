@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { findCode } from "../src/store.ts";
-import { NOW, login, makeApp } from "./helpers.ts";
+import { buildApp } from "../src/app.ts";
+import { openDb } from "../src/db.ts";
+import { NOW, SECRET, login, makeApp } from "./helpers.ts";
 
 describe("session", () => {
   it("rejects an unknown code", async () => {
@@ -97,5 +99,14 @@ describe("session", () => {
       const r = await app.inject({ method: "POST", url: "/api/session", payload: { code, consent: true } });
       expect(r.statusCode).toBe(200);
     }
+  });
+
+  it("behind a proxy, limits failures per forwarded address", async () => {
+    const app = await buildApp({ db: openDb(":memory:"), cookieSecret: SECRET, trustProxy: "127.0.0.1" });
+    const bad = (ip: string) =>
+      app.inject({ method: "POST", url: "/api/session", headers: { "x-forwarded-for": ip }, payload: { code: "ZZZZZZZZ", consent: true } });
+    for (let i = 0; i < 10; i++) await bad("203.0.113.1");
+    expect((await bad("203.0.113.1")).statusCode).toBe(429);
+    expect((await bad("203.0.113.2")).statusCode).toBe(401);
   });
 });

@@ -42,6 +42,8 @@ export interface AppOptions {
   cookieSecret: string;
   staticDir?: string;
   now?: () => string;
+  /** Addresses of the reverse proxy in front of the app (e.g. "127.0.0.1" or "loopback"), so req.ip is the participant's address. */
+  trustProxy?: string;
 }
 
 declare module "fastify" {
@@ -54,7 +56,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const { db } = opts;
   const now = opts.now ?? (() => new Date().toISOString());
   // Logger off: request logs carry IP addresses, which we never keep.
-  const app = Fastify({ logger: false });
+  const app = Fastify({ logger: false, trustProxy: opts.trustProxy || false });
 
   await app.register(cookie, { secret: opts.cookieSecret });
   app.decorateRequest("code", "");
