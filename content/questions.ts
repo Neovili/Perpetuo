@@ -11,7 +11,7 @@ export interface QuestionDef {
 
 const FEEL = ["positive", "mixed", "negative", "unsure"] as const;
 
-export const QUESTIONS = {
+const RAW = {
   knowledge: { screen: 2, kind: "choice", options: ["nothing", "a_little", "quite_a_lot"] },
   feel_a: { screen: 3, kind: "choice", options: FEEL },
   feel_b: { screen: 3, kind: "choice", options: FEEL },
@@ -25,7 +25,9 @@ export const QUESTIONS = {
   summary_reflects: { screen: 5, kind: "choice_why", options: ["yes", "partly", "no"] },
 } as const satisfies Record<string, QuestionDef>;
 
-export type QuestionId = keyof typeof QUESTIONS;
+export type QuestionId = keyof typeof RAW;
+
+export const QUESTIONS: Record<QuestionId, QuestionDef> = RAW;
 
 export const QUESTION_IDS = Object.keys(QUESTIONS) as QuestionId[];
 
