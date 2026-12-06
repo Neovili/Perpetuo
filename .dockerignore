@@ -5,7 +5,6 @@ data
 e2e
 test-results
 playwright-report
-.superpowers
 .git
 *.db
 *.db-*

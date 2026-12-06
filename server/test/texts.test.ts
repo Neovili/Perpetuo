@@ -22,7 +22,7 @@ const clicks = (db: import("better-sqlite3").Database) =>
 describe("texts", () => {
   it("does not serve a pending simpler briefing", async () => {
     const { db, get } = await setup();
-    addText(db, { kind: "simpler_briefing", authorType: "human", author: "Nikita", output: "simple" }, T1);
+    addText(db, { kind: "simpler_briefing", authorType: "human", author: "Test Author", output: "simple" }, T1);
     expect(getApprovedText(db, "simpler_briefing")).toBeUndefined();
     expect((await get("/api/briefing/simpler")).statusCode).toBe(404);
     expect((await get("/api/state")).json().simplerAvailable).toBe(false);
@@ -31,7 +31,7 @@ describe("texts", () => {
 
   it("serves an approved simpler briefing and logs the click", async () => {
     const { db, get } = await setup();
-    const id = addText(db, { kind: "simpler_briefing", authorType: "human", author: "Nikita", output: "simple" }, T1);
+    const id = addText(db, { kind: "simpler_briefing", authorType: "human", author: "Test Author", output: "simple" }, T1);
     decideText(db, id, { status: "approved", approver: "Milena Amaral" }, T2);
     const res = await get("/api/briefing/simpler");
     expect(res.statusCode).toBe(200);

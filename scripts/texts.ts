@@ -1,5 +1,5 @@
 // Manage texts shown to participants (the agent log). Participants see only approved or edited texts.
-//   tsx scripts/texts.ts add --kind simpler_briefing --author-type human --author "Nikita Karpachev" --file content/simpler-briefing.en.md
+//   tsx scripts/texts.ts add --kind simpler_briefing --author-type human --author "Author Name" --file content/simpler-briefing.en.md
 //   tsx scripts/texts.ts decide --id 1 --status approved --approver "Milena Amaral"
 //   tsx scripts/texts.ts decide --id 2 --status edited --approver "Milena Amaral" --final-file fixed.md
 //   tsx scripts/texts.ts list

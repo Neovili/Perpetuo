@@ -52,7 +52,7 @@ npx tsx scripts/gen-codes.ts --count 60 --testers 3 --out ~/perpetuo-codes.csv
 **Texts (the agent log).** Participants only see a text once it is approved or edited.
 
 ```bash
-npx tsx scripts/texts.ts add --kind simpler_briefing --author-type human --author "Nikita Karpachev" --file content/simpler-briefing.en.md
+npx tsx scripts/texts.ts add --kind simpler_briefing --author-type human --author "Author Name" --file content/simpler-briefing.en.md
 npx tsx scripts/texts.ts decide --id 1 --status approved --approver "Milena Amaral"
 npx tsx scripts/texts.ts decide --id 2 --status edited --approver "Milena Amaral" --final-file corrected.md
 npx tsx scripts/texts.ts list
