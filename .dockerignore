@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+web/dist
+data
+e2e
+test-results
+playwright-report
+.git
+*.db
+*.db-*
+codes-*.csv
+export

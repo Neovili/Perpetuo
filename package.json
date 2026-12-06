@@ -1,0 +1,26 @@
+{
+  "name": "perpetuo",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "npm test -w server",
+    "typecheck": "npm run typecheck -w server",
+    "build": "npm run build -w web",
+    "dev": "npm run dev -w server",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15"
+  }
+}

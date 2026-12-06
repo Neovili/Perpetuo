@@ -205,3 +205,16 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Perpetuo (Node)
+node_modules/
+web/dist/
+server/dist/
+data/
+*.db
+*.db-*
+test-results/
+playwright-report/
+codes-*.csv
+export/
+e2e/.tmp/
