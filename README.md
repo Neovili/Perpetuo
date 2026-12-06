@@ -62,6 +62,39 @@ technology governance
 - **Data serialisation:** JSON-LD
 - **Licence:** AGPL-3.0
 
+**MVP back end (pilot, December 2026 to March 2027):** the first citizen interface (five screens, fixed texts, no AI yet) runs on a small TypeScript back end with SQLite. The Python agent framework will connect to it through the same database and the agent log described below. How to run it: [docs/RUNNING.md](docs/RUNNING.md). Screen specification and decisions: [docs/spec.md](docs/spec.md).
+
+---
+
+## Agent log
+
+Every text a participant sees that is not fixed in advance (today the simpler version of the briefing, later the agent summaries) is one record in the `texts` table of the database. A participant only sees a text once its status is `approved` or `edited`.
+
+| Field | Meaning |
+|---|---|
+| `id` | Record number |
+| `kind` | `simpler_briefing` or `group_summary` |
+| `author_type` | `human` or `agent` |
+| `author` | Who wrote it, for human texts |
+| `model_name`, `model_version` | The model that wrote it, for agent texts |
+| `prompt` | The prompt sent to the model |
+| `output` | The text as written |
+| `final_text` | The corrected text, when the approver edited it |
+| `status` | `pending`, `approved`, `edited` or `rejected` (see below) |
+| `approver` | Who made the decision |
+| `decided_at` | When the decision was made |
+| `created_at` | When the record was created |
+| `meta` | Any extra details, as JSON |
+
+The four statuses:
+
+- `pending`: written and waiting for a decision. Participants don't see it.
+- `approved`: shown to participants as written.
+- `edited`: the approver corrected it. Participants see `final_text`.
+- `rejected`: never shown.
+
+Decisions are recorded with `scripts/texts.ts` (see [docs/RUNNING.md](docs/RUNNING.md)). The export includes the whole log.
+
 ---
 
 ## Status
