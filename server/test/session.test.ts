@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findCode } from "../src/store.ts";
+import { findCode, insertCodes } from "../src/store.ts";
 import { buildApp } from "../src/app.ts";
 import { openDb } from "../src/db.ts";
 import { NOW, SECRET, login, makeApp } from "./helpers.ts";
@@ -111,5 +111,24 @@ describe("session", () => {
     for (let i = 0; i < 10; i++) await bad("203.0.113.1");
     expect((await bad("203.0.113.1")).statusCode).toBe(429);
     expect((await bad("203.0.113.2")).statusCode).toBe(401);
+  });
+
+  it("limits the cookie to cookiePath when served under a path", async () => {
+    const db = openDb(":memory:");
+    insertCodes(db, ["ABCDEFGH"], false, NOW);
+    const app = await buildApp({ db, cookieSecret: SECRET, now: () => NOW, cookiePath: "/perpetuo/" });
+    const res = await app.inject({ method: "POST", url: "/api/session", payload: { code: "ABCDEFGH", consent: true } });
+    expect(res.statusCode).toBe(200);
+    expect(res.cookies.find((x) => x.name === "perpetuo_code")?.path).toBe("/perpetuo/");
+    const out = await app.inject({ method: "POST", url: "/api/logout" });
+    const cleared = out.cookies.find((x) => x.name === "perpetuo_code");
+    expect(cleared?.path).toBe("/perpetuo/");
+    expect(cleared?.value).toBe("");
+  });
+
+  it("uses path / for the cookie by default", async () => {
+    const { app } = await makeApp();
+    const res = await app.inject({ method: "POST", url: "/api/session", payload: { code: "ABCDEFGH", consent: true } });
+    expect(res.cookies.find((x) => x.name === "perpetuo_code")?.path).toBe("/");
   });
 });

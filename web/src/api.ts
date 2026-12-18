@@ -22,6 +22,7 @@ export class ApiError extends Error {
   }
 }
 
+// URLs are relative to the page, so the app also works under a path such as /perpetuo/.
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
@@ -40,13 +41,13 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
   return data as T;
 }
 
-export const login = (code: string, consent: boolean) => call<State>("POST", "/api/session", { code, consent });
-export const getState = () => call<State>("GET", "/api/state");
-export const saveAnswers = (answers: Answers) => call<void>("PUT", "/api/answers", { answers });
-export const submit = (answers: Answers) => call<void>("POST", "/api/submit", { answers });
-export const logScreen = (screen: Screen) => call<void>("POST", "/api/events", { type: "screen_view", screen });
-export const getSimpler = () => call<{ text: string; authorType: AuthorType }>("GET", "/api/briefing/simpler");
+export const login = (code: string, consent: boolean) => call<State>("POST", "api/session", { code, consent });
+export const getState = () => call<State>("GET", "api/state");
+export const saveAnswers = (answers: Answers) => call<void>("PUT", "api/answers", { answers });
+export const submit = (answers: Answers) => call<void>("POST", "api/submit", { answers });
+export const logScreen = (screen: Screen) => call<void>("POST", "api/events", { type: "screen_view", screen });
+export const getSimpler = () => call<{ text: string; authorType: AuthorType }>("GET", "api/briefing/simpler");
 export const getSummary = () =>
-  call<{ summary: { id: number; text: string; authorType: AuthorType } | null }>("GET", "/api/summary");
+  call<{ summary: { id: number; text: string; authorType: AuthorType } | null }>("GET", "api/summary");
 export const sendFeedback = (choice: string, text?: string) =>
-  call<void>("POST", "/api/summary-feedback", { choice, text: text || null });
+  call<void>("POST", "api/summary-feedback", { choice, text: text || null });

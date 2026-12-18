@@ -33,6 +33,7 @@ Create a few codes to sign in with (see below), pointing `--db` at `./data/perpe
 | `DB_PATH` | `./data/perpetuo.db` | SQLite file. |
 | `STATIC_DIR` | `web/dist` | Built front end. |
 | `TRUST_PROXY` | (off) | Address of the reverse proxy in front of the app, e.g. `127.0.0.1` or `172.17.0.1`, so failed-code limits apply per participant and not to everyone behind the proxy. |
+| `COOKIE_PATH` | `/` | Path the sign-in cookie is limited to. Set it to the path the app is served under, e.g. `/perpetuo/`. |
 | `NODE_ENV` | | `production` makes the cookie `Secure`, so the site must be served over HTTPS. |
 
 The sign-in cookie is a session cookie: it ends when the browser closes, and participants come back with their code.
@@ -99,3 +100,26 @@ server {
 ```
 
 Check the same for any load balancer, CDN or hosting dashboard in front of the server.
+
+## Serving under a path
+
+The front end uses relative URLs, so the app can also run under a path of another site, e.g.
+`https://example.org/perpetuo/`. Set `COOKIE_PATH=/perpetuo/` so the cookie is only sent to Perpetuo, and add
+two locations to that site's HTTPS server block. `^~` stops regex locations of the other site from taking the
+assets, and both locations keep the client address out of the logs:
+
+```nginx
+location = /perpetuo {
+    access_log off;
+    return 301 /perpetuo/;
+}
+location ^~ /perpetuo/ {
+    access_log off;
+    error_log /var/log/nginx/perpetuo-error.log crit;
+    proxy_pass http://127.0.0.1:3100/;   # the trailing slash strips /perpetuo before the request reaches the app
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
