@@ -43,6 +43,8 @@ export interface AppOptions {
   now?: () => string;
   /** Addresses of the reverse proxy in front of the app (e.g. "127.0.0.1" or "loopback"), so req.ip is the participant's address. */
   trustProxy?: string;
+  /** Path the sign-in cookie is limited to, e.g. "/perpetuo/" when the app is served under a path. Default "/". */
+  cookiePath?: string;
 }
 
 declare module "fastify" {
@@ -54,6 +56,7 @@ declare module "fastify" {
 export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const { db } = opts;
   const now = opts.now ?? (() => new Date().toISOString());
+  const cookiePath = opts.cookiePath || "/";
   // Logger off: request logs carry IP addresses, which we never keep.
   const app = Fastify({ logger: false, trustProxy: opts.trustProxy || false });
 
@@ -103,7 +106,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
         httpOnly: true,
         sameSite: "strict",
         secure: process.env.NODE_ENV === "production",
-        path: "/",
+        path: cookiePath,
         // No maxAge: a session cookie, gone when the browser closes. Participants return with their code.
       });
       return state(code);
@@ -173,7 +176,12 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   );
 
   app.post("/api/logout", async (_req, reply) => {
-    reply.clearCookie(COOKIE, { path: "/" });
+    reply.clearCookie(COOKIE, {
+      path: cookiePath,
+      httpOnly: true,
+      sameSite: "strict",
+      secure: process.env.NODE_ENV === "production",
+    });
     return reply.code(204).send();
   });
 

@@ -15,6 +15,7 @@ const app = await buildApp({
   cookieSecret: secret,
   staticDir: resolve(process.env.STATIC_DIR ?? "web/dist"),
   trustProxy: process.env.TRUST_PROXY || undefined,
+  cookiePath: process.env.COOKIE_PATH || undefined,
 });
 await app.listen({ port, host: process.env.HOST ?? "127.0.0.1" });
 console.log(`Perpetuo listening on port ${port}`);
